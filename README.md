@@ -18,10 +18,15 @@ with a comparison of two models and an at-risk list.
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+pip install .         # installs our own "performance" package (run again after changing its code)
 python seed.py        # loads sample data (WARNING: clears the database first)
 python app.py         # open http://127.0.0.1:5050
 python -m pytest      # run the tests
+python benchmark.py   # speed test: slow loop version vs fast pandas version
 ```
+
+Settings (database file, log file, port, default holiday country) are in `performance/config.py`.
+`SECRET_KEY`, `PORT` and `DB_PATH` can also be set as environment variables.
 
 ## How the score works
 
@@ -58,19 +63,48 @@ The **External Data** page pulls in two outside sources. It needs an internet co
 Both follow Extract → Transform → Load: `fetch_*` downloads, `parse_*` cleans, and `database.save_*` stores the data
 in one transaction. Network problems show a clear message instead of crashing.
 
+## The `performance` package
+
+All the logic (everything except the website pages) is one Python package, a folder with an `__init__.py`.
+`setup.py` makes it installable, so any script can use it:
+
+```python
+from performance import analytics
+from performance.models import PerformanceCalculator
+PerformanceCalculator.kpi_achievement(15, 20)   # 75.0
+```
+
+Inside the package the modules import each other with relative imports (`from .models import ...`).
+
+## Speed benchmark
+
+`benchmark.py` profiles the scoring with `cProfile`, then times the old version (a Python loop over
+every row and every employee-month) against the new vectorized version (pandas works on whole columns).
+It also checks both versions give the same scores. On the sample data (5,760 results, 720 scores) the
+vectorized version is about **8 times faster** (about 27 ms down to 3 ms), with identical scores.
+
+## Version control
+
+The project is a Git repository. `.gitignore` keeps out the virtual environment, caches, the database,
+the log file and any `.env` file. `git log` shows the history.
+
 ## Files and where each course topic appears
 
 | File | What it does | Course lab |
 |---|---|---|
 | `app.py` | Flask routes for every page | 14: application |
-| `models.py` | `Person` (abstract), `Employee`, `Note`, `PerformanceCalculator` | 3: OOP |
-| `utils.py` | logging, `InvalidDataError`, `@log_action` decorator, CSV generator | 2, 5 |
-| `database.py` | SQLite tables (employees, KPIs, results, notes, holidays, working hours) and CRUD; transactions, upsert, cascade delete | 9: database |
+| `performance/` | the package: `__init__.py` plus the modules below; `setup.py` installs it | 4: packages |
+| `performance/config.py` | all settings in one place, secrets from environment variables | 1: config |
+| `benchmark.py` | cProfile profile and before/after timing of loop vs vectorized scoring | 7: performance |
+| `.gitignore`, Git history | version control | 1: setup |
+| `performance/models.py` | `Person` (abstract), `Employee`, `Note`, `PerformanceCalculator` | 3: OOP |
+| `performance/utils.py` | logging, `InvalidDataError`, `@log_action` decorator, CSV generator | 2, 5 |
+| `performance/database.py` | SQLite tables (employees, KPIs, results, notes, holidays, working hours) and CRUD; transactions, upsert, cascade delete | 9: database |
 | `seed.py` | ETL: reads CSV files, cleans them, skips bad rows, loads them into the DB | 10: ETL |
 | `app.py` `/import` | CSV upload: checks columns and each row, saves good rows, reports bad ones | 10: ETL |
-| `external_data.py` | holiday REST API (requests, JSON, timeout, error handling) and Wikipedia scraper (BeautifulSoup) | 8: API, 10: ETL, 11: scraping |
-| `analytics.py` | pandas: scores, trends, department averages, KPI gaps, employee insights, comparisons | 12: analytics |
-| `ml_model.py` | Linear Regression vs Random Forest, train/test split, evaluation, at-risk list | 13: ML |
+| `performance/external_data.py` | holiday REST API (requests, JSON, timeout, error handling) and Wikipedia scraper (BeautifulSoup) | 8: API, 10: ETL, 11: scraping |
+| `performance/analytics.py` | pandas (vectorized): scores, trends, department averages, KPI gaps, employee insights, comparisons | 12: analytics |
+| `performance/ml_model.py` | Linear Regression vs Random Forest, train/test split, evaluation, at-risk list | 13: ML |
 | `tests/` | pytest unit tests | 6: testing |
 | `data/` | sample CSV data: 30 employees, 6 departments, 8 KPIs, 24 months | |
 | `data/make_sample_data.py` | regenerates the sample CSVs (fixed random seed) | |
