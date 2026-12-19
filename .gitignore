@@ -17,3 +17,7 @@ app.log
 
 # Mac system files
 .DS_Store
+
+# Private documents (kept on this computer only)
+Project_Proposal_Formatted.docx
+Advanced_Programming_Lab_Course_Outline*.pdf
