@@ -1,0 +1,31 @@
+id,name,department,position,email
+1,Ali Raza,Sales,Sales Executive,ali.raza@company.com
+2,Ayesha Khan,Sales,Sales Manager,ayesha.khan@company.com
+3,Bilal Ahmed,Sales,Sales Executive,bilal.ahmed@company.com
+4,Hira Javed,Sales,Sales Associate,hira.javed@company.com
+5,Kamran Akmal,Sales,Sales Associate,kamran.akmal@company.com
+6,Fatima Noor,IT,Software Engineer,fatima.noor@company.com
+7,Hamza Iqbal,IT,Senior Developer,hamza.iqbal@company.com
+8,Danish Riaz,IT,QA Engineer,danish.riaz@company.com
+9,Mahnoor Asif,IT,Data Analyst,mahnoor.asif@company.com
+10,Saad Hussain,IT,System Administrator,saad.hussain@company.com
+11,Sara Malik,HR,HR Manager,sara.malik@company.com
+12,Usman Tariq,HR,HR Officer,usman.tariq@company.com
+13,Iqra Aziz,HR,Recruiter,iqra.aziz@company.com
+14,Faisal Qureshi,HR,Payroll Officer,faisal.qureshi@company.com
+15,Zainab Ali,Marketing,Marketing Executive,zainab.ali@company.com
+16,Omar Farooq,Marketing,Content Writer,omar.farooq@company.com
+17,Mehwish Hayat,Marketing,Social Media Manager,mehwish.hayat@company.com
+18,Taimoor Shah,Marketing,Graphic Designer,taimoor.shah@company.com
+19,Maryam Shah,Finance,Accountant,maryam.shah@company.com
+20,Junaid Khan,Finance,Financial Analyst,junaid.khan@company.com
+21,Sana Tahir,Finance,Auditor,sana.tahir@company.com
+22,Waqas Butt,Finance,Finance Officer,waqas.butt@company.com
+23,Nida Yasir,Operations,Operations Manager,nida.yasir@company.com
+24,Asad Mehmood,Operations,Logistics Officer,asad.mehmood@company.com
+25,Rabia Anwar,Operations,Supply Chain Analyst,rabia.anwar@company.com
+26,Shoaib Malik,Operations,Warehouse Supervisor,shoaib.malik@company.com
+27,Kiran Ashraf,Operations,Operations Officer,kiran.ashraf@company.com
+28,Adeel Hassan,IT,Network Engineer,adeel.hassan@company.com
+29,Laiba Fatima,Marketing,SEO Specialist,laiba.fatima@company.com
+30,Hassan Raza,Sales,Regional Manager,hassan.raza@company.com

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import category_badge %}
+{% block content %}
+<h2>Next Month Predictions (Machine Learning)</h2>
+<p class="text-muted">The model looks at each employee's last two monthly scores and predicts next month's score.
+  Two models are trained on 75% of past data and tested on the other 25%; the more accurate one makes the predictions.</p>
+
+{% if not ml %}
+  <div class="alert alert-info">Not enough history yet. The model needs at least {{ min_rows }} training rows
+    (each employee needs 3+ months of results).</div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Average error (MAE)</div><div class="stat">± {{ ml.mae }}</div><small class="text-muted">points off, on average</small></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">R² score</div><div class="stat">{{ ml.r2 }}</div><small class="text-muted">1.0 = perfect</small></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Training rows</div><div class="stat">{{ ml.train_rows }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Test rows</div><div class="stat">{{ ml.test_rows }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card p-3 h-100">
+      <h5>Model comparison</h5>
+      <div class="table-responsive"><table class="table table-sm mb-2">
+        <thead><tr><th>Model</th><th>MAE (lower is better)</th><th>R²</th></tr></thead>
+        <tbody>{% for m in ml.comparison %}
+          <tr class="{{ 'table-success' if m.name == ml.model }}"><td>{{ m.name }}{% if m.name == ml.model %} <span class="badge bg-success">used</span>{% endif %}</td><td>{{ m.mae }}</td><td>{{ m.r2 }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+      <small class="text-muted">MAE = how many points the model is off on average, on months it never saw.</small>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card p-3 h-100">
+      <h5>At risk ({{ risky | length }})</h5>
+      <p class="small text-muted mb-2">Predicted to drop {{ drop }}+ points, or predicted to be in Needs Improvement next month.</p>
+      {% if risky %}
+      <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Employee</th><th>Predicted</th><th>Change</th><th>Weakest KPI now</th></tr></thead>
+        <tbody>{% for p in risky %}
+          <tr><td><a href="{{ url_for('employee_detail', emp_id=p.employee_id) }}">{{ p.name }}</a></td>
+            <td>{{ p.predicted }}</td>
+            <td class="{{ 'text-danger' if p.change < 0 else 'text-success' }}">{{ '%+.1f' % p.change }}</td>
+            <td>{% if p.weakest %}{{ p.weakest.kpi }} ({{ p.weakest.achievement }}%){% endif %}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% else %}<div class="text-success">Nobody is at risk.</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<h5>All predictions</h5>
+<div class="card">
+  <div class="table-responsive">
+  <table class="table mb-0">
+    <thead><tr><th>Employee</th><th>Department</th><th>Last score</th><th>Predicted</th><th>Change</th><th>Predicted category</th></tr></thead>
+    <tbody>
+    {% for p in ml.predictions %}
+      <tr>
+        <td><a href="{{ url_for('employee_detail', emp_id=p.employee_id) }}">{{ p.name }}</a></td>
+        <td>{{ p.department }}</td><td>{{ p.last_score }}</td><td><strong>{{ p.predicted }}</strong></td>
+        <td class="{{ 'text-danger' if p.change < 0 else 'text-success' }}">{{ '%+.1f' % p.change }}</td>
+        <td>{{ category_badge(p.category) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% if too_new %}
+<p class="text-muted mt-2">Not predicted yet (need at least 2 months of results): {{ too_new | join(", ") }}</p>
+{% endif %}
+{% endblock %}

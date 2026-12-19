@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Compare employees</h2>
+<p class="text-muted">Pick 2 to 4 employees to see their monthly scores on one chart. Hold Ctrl (Cmd on Mac) to pick more than one.</p>
+
+<form method="get" class="card p-3 mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-9">
+      <select class="form-select" name="ids" multiple size="8">
+        {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if e.id in chosen }}>{{ e.name }} ({{ e.department }})</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-primary w-100">Compare</button></div>
+  </div>
+</form>
+
+{% if picked > 4 %}<div class="alert alert-warning">Only the first 4 employees are shown.</div>{% endif %}
+
+{% if chart and chart.lines | length >= 2 %}
+<div class="card p-3 mb-3"><div style="height: 320px"><canvas id="compareChart"></canvas></div></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Employee</th><th>Average score</th><th>Latest score</th></tr></thead>
+  <tbody>{% for line in chart.lines %}<tr><td>{{ line.name }}</td><td>{{ line.average }}</td><td>{{ line.latest }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% elif picked == 1 %}
+  <div class="alert alert-info">Pick at least 2 employees to compare.</div>
+{% elif chart %}
+  <div class="alert alert-info">At least 2 of the chosen employees need results to compare.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chart = {{ chart | tojson }};
+  const colors = ["#0d6efd", "#dc3545", "#198754", "#fd7e14"];
+  if (chart && document.getElementById("compareChart")) {
+    new Chart(document.getElementById("compareChart"), {
+      type: "line",
+      data: { labels: chart.labels,
+              datasets: chart.lines.map((line, i) => ({ label: line.name, data: line.values, borderColor: colors[i], tension: 0.3 })) },
+      options: { maintainAspectRatio: false, spanGaps: true, scales: { y: { min: 0, max: 100 } } }
+    });
+  }
+</script>
+{% endblock %}

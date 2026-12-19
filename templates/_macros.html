@@ -1,0 +1,5 @@
+{# Coloured badge for a performance category #}
+{% macro category_badge(category) -%}
+  {% set colours = {"Excellent": "success", "Good": "primary", "Average": "warning", "Needs Improvement": "danger"} %}
+  <span class="badge bg-{{ colours.get(category, 'secondary') }}">{{ category }}</span>
+{%- endmacro %}

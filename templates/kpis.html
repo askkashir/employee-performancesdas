@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>KPIs</h2>
+<p class="text-muted">Each KPI has a monthly target and a weight. A higher weight means the KPI counts more in the overall score.</p>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>KPI</th><th>Target</th><th>Direction</th><th>Weight</th><th>Share of score</th><th></th></tr></thead>
+        <tbody>
+        {% for k in kpis %}
+          <tr>
+            <td>{{ k.name }}</td><td>{{ k.target }}</td>
+            <td>{% if k.lower_is_better %}<span class="badge bg-secondary">Lower is better</span>{% else %}<span class="badge bg-light text-dark">Higher is better</span>{% endif %}</td>
+            <td>{{ k.weight }}</td>
+            <td>{{ (k.weight / total_weight * 100) | round(1) }}%</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_kpi', kpi_id=k.id) }}">Edit</a>
+              <form class="d-inline" method="post" action="{{ url_for('delete_kpi', kpi_id=k.id) }}"
+                    onsubmit="return confirm('Delete {{ k.name }} and all its results?')">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted">No KPIs yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5>Add KPI</h5>
+      <form method="post">
+        <div class="mb-2"><label class="form-label">Name</label><input class="form-control" name="name" required></div>
+        <div class="mb-2"><label class="form-label">Monthly target</label><input class="form-control" name="target" type="number" step="any" min="0.01" required></div>
+        <div class="mb-2"><label class="form-label">Weight</label><input class="form-control" name="weight" type="number" step="any" min="0.01" required></div>
+        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="lower_is_better" id="lib">
+          <label class="form-check-label" for="lib">Lower is better (e.g. complaints, late arrivals)</label></div>
+        <button class="btn btn-primary w-100">Add KPI</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

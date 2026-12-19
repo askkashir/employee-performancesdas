@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import category_badge %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h2 class="mb-0">{{ employee.name }}</h2>
+    <div class="text-muted">{{ employee.summary() }} {% if employee.email %}· {{ employee.email }}{% endif %}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('compare', ids=employee.id) }}">Compare</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('edit_employee', emp_id=employee.id) }}">Edit</a>
+  </div>
+</div>
+
+{% if not history %}
+  <div class="alert alert-info">No results yet. <a href="{{ url_for('results') }}">Enter monthly results</a>.</div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card p-3 h-100"><div class="text-muted">Latest score ({{ latest }})</div>
+    <div class="stat">{{ history[-1].score }}</div>{{ category_badge(history[-1].category) }}</div></div>
+  <div class="col-md-3"><div class="card p-3 h-100"><div class="text-muted">Predicted next month (ML)</div>
+    {% if prediction %}
+      <div class="stat">{{ prediction.predicted }}</div>{{ category_badge(prediction.category) }}
+    {% else %}<div class="text-muted mt-2">Not enough data</div>{% endif %}</div></div>
+  <div class="col-md-3"><div class="card p-3 h-100"><div class="text-muted">3-month trend</div>
+    <div class="stat {{ {'up': 'text-success', 'down': 'text-danger'}.get(insights.trend, 'text-secondary') }}">
+      {{ {'up': '▲', 'down': '▼'}.get(insights.trend, '►') }} {{ '%+.1f' % insights.trend_change }}</div>
+    <small class="text-muted">{{ {'up': 'Improving', 'down': 'Getting worse'}.get(insights.trend, 'About the same') }}</small></div></div>
+  <div class="col-md-3"><div class="card p-3 h-100"><div class="text-muted">Rank in {{ insights.department }}</div>
+    <div class="stat">{{ insights.rank }} <span class="fs-6 text-muted">of {{ insights.rank_of }}</span></div>
+    <small class="text-muted">in {{ latest }}</small></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Best month</div><strong>{{ insights.best_month }} – {{ insights.best_score }}</strong></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Worst month</div><strong>{{ insights.worst_month }} – {{ insights.worst_score }}</strong></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Average over {{ history | length }} months</div><strong>{{ insights.average }}</strong></div></div>
+</div>
+
+<div class="card p-3 mb-4"><h5>Performance trend</h5><div style="height: 280px"><canvas id="empChart"></canvas></div></div>
+
+<div class="card p-3 mb-4">
+  <h5>KPI breakdown for {{ latest }}</h5>
+  <div class="table-responsive">
+  <table class="table mb-0">
+    <thead><tr><th>KPI</th><th>Target</th><th>Actual</th><th>Achievement</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in breakdown %}
+      <tr>
+        <td>{{ r.kpi_name }}{% if r.lower_is_better %} <span class="text-muted small">(lower is better)</span>{% endif %}</td>
+        <td>{{ r.target }}</td><td>{{ r.actual }}</td><td>{{ r.achievement }}%</td>
+        <td>{% if r.achievement >= 100 %}<span class="text-success">Target met</span>
+            {% elif r.lower_is_better %}<span class="text-danger">Over target by {{ (r.actual - r.target) | round(1) }}</span>
+            {% else %}<span class="text-danger">Below target by {{ (r.target - r.actual) | round(1) }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card p-3" id="notes">
+  <h5>Manager notes and goals ({{ notes | length }})</h5>
+  <form method="post" action="{{ url_for('add_note', emp_id=employee.id) }}" class="row g-2 mb-3">
+    <div class="col-md-2"><input class="form-control" type="date" name="date" value="{{ today }}" required></div>
+    <div class="col-md-2"><select class="form-select" name="kind">{% for k in note_kinds %}<option>{{ k }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><input class="form-control" name="text" maxlength="500" placeholder="e.g. Improve customer satisfaction to 4.5 by next quarter" required></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+  </form>
+  {% for n in notes %}
+    <div class="border-top py-2 d-flex justify-content-between gap-2">
+      <div><span class="badge {{ 'bg-info text-dark' if n.kind == 'Goal' else 'bg-secondary' }}">{{ n.kind }}</span>
+        <span class="text-muted small">{{ n.date }}</span>
+        <div style="white-space: pre-wrap; word-break: break-word">{{ n.text }}</div></div>
+      <div class="text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_note', note_id=n.id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('delete_note', note_id=n.id) }}" onsubmit="return confirm('Delete this note?')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </div>
+    </div>
+  {% else %}
+    <div class="text-muted">No notes yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chart = {{ chart | tojson }};
+  if (document.getElementById("empChart")) {
+    new Chart(document.getElementById("empChart"), {
+      type: "line",
+      data: { labels: chart.labels, datasets: [{ label: "Score", data: chart.values, borderColor: "#6f42c1", tension: 0.3 }] },
+      options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+    });
+  }
+</script>
+{% endblock %}

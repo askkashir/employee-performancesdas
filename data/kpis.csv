@@ -1,0 +1,9 @@
+id,name,target,weight,lower_is_better
+1,Task Completion,20,20,0
+2,Quality Score,90,20,0
+3,Attendance Days,22,15,0
+4,Customer Satisfaction,4.5,15,0
+5,Training Hours,8,10,0
+6,Projects Delivered,3,10,0
+7,Customer Complaints,2,5,1
+8,Late Arrivals,2,5,1

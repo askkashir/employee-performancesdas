@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Enter Monthly Results</h2>
+<p class="text-muted">Pick an employee and a month, then enter the actual value for each KPI.
+  If results already exist for that month, they will be replaced.</p>
+
+{% if not kpis %}
+  <div class="alert alert-warning">Add at least one KPI first. <a href="{{ url_for('kpis') }}">Go to KPIs</a></div>
+{% else %}
+<div class="card p-4" style="max-width: 700px">
+  <form method="post">
+    <div class="row mb-3">
+      <div class="col-md-7"><label class="form-label">Employee</label>
+        <select class="form-select" name="employee_id" required>
+          <option value="">Choose...</option>
+          {% for e in employees %}
+            <option value="{{ e.id }}" {{ 'selected' if form.employee_id == e.id|string }}>{{ e.name }} ({{ e.department }})</option>
+          {% endfor %}
+        </select></div>
+      <div class="col-md-5"><label class="form-label">Month</label>
+        <input class="form-control" type="month" name="month" value="{{ form.month or '' }}" required></div>
+    </div>
+    <table class="table">
+      <thead><tr><th>KPI</th><th>Target</th><th>Actual result</th></tr></thead>
+      <tbody>
+      {% for k in kpis %}
+        <tr>
+          <td>{{ k.name }}</td><td>{{ k.target }}</td>
+          <td><input class="form-control" type="number" step="any" min="0" name="kpi_{{ k.id }}"
+                     value="{{ form['kpi_' ~ k.id] or '' }}" required></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button class="btn btn-primary">Save results</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <h2 class="mb-1">Dashboard{% if department %} – {{ department }}{% endif %}</h2>
+    <p class="text-muted mb-3">Latest month: <strong>{{ latest or "no data yet" }}</strong></p>
+  </div>
+  <form method="get">
+    <select class="form-select" name="department" onchange="this.form.submit()">
+      <option value="">All departments</option>
+      {% for d in department_list %}<option value="{{ d }}" {{ 'selected' if d == department }}>{{ d }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Employees</div><div class="stat">{{ stats.employees }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">At risk next month (ML)</div>
+    <div class="stat {{ 'text-danger' if stats.at_risk }}">{{ stats.at_risk }}</div><a class="small" href="{{ url_for('predictions') }}">See who</a></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Average score</div><div class="stat">{{ stats.average }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Top performer</div><div class="stat fs-5 mt-2">{{ stats.top }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="card p-3"><h5>{{ department or "Company" }} performance trend</h5><canvas id="trendChart"></canvas></div></div>
+  <div class="col-lg-4"><div class="card p-3"><h5>Performance categories</h5><canvas id="categoryChart"></canvas></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card p-3"><h5>{% if department %}Employees in {{ department }} ({{ latest }}){% else %}Department comparison{% endif %}</h5><canvas id="deptChart"></canvas></div></div>
+  <div class="col-lg-5"><div class="card p-3"><h5>KPI summary (average achievement)</h5>
+    <table class="table table-sm mb-0">
+      {% for kpi, value in weakest.items() %}
+        <tr><td>{{ kpi }}</td><td class="text-end {{ 'text-danger' if value < 75 }}">{{ value }}%</td></tr>
+      {% endfor %}
+    </table>
+  </div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const trend = {{ trend | tojson }};
+  const depts = {{ departments | tojson }};
+  const cats = {{ categories | tojson }};
+
+  new Chart(document.getElementById("trendChart"), {
+    type: "line",
+    data: { labels: trend.labels, datasets: [{ label: "Average score", data: trend.values, borderColor: "#0d6efd", tension: 0.3 }] },
+    options: { scales: { y: { min: 0, max: 100 } } }
+  });
+  new Chart(document.getElementById("deptChart"), {
+    type: "bar",
+    data: { labels: depts.labels, datasets: [{ label: "Average score", data: depts.values, backgroundColor: "#198754" }] },
+    options: { scales: { y: { min: 0, max: 100 } } }
+  });
+  new Chart(document.getElementById("categoryChart"), {
+    type: "doughnut",
+    data: { labels: cats.labels, datasets: [{ data: cats.values, backgroundColor: ["#198754", "#0d6efd", "#ffc107", "#dc3545"] }] }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import category_badge %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Performance Report</h2>
+  <form method="get" class="d-flex gap-2">
+    <select class="form-select" name="month" onchange="this.form.submit()">
+      {% for m in months %}<option value="{{ m }}" {{ 'selected' if m == month }}>{{ m }}</option>{% endfor %}
+    </select>
+    {% if month %}<a class="btn btn-outline-success text-nowrap" href="{{ url_for('export_report', month=month) }}">Download CSV</a>{% endif %}
+  </form>
+</div>
+
+{% if work_days %}
+  <p class="text-muted">{{ month }} had <strong>{{ work_days.days }} working days</strong>
+    ({{ work_days.holidays }} public holiday{{ '' if work_days.holidays == 1 else 's' }} in {{ work_days.country }}, from the
+    <a href="{{ url_for('external') }}">holiday API</a>).</p>
+{% elif month %}
+  <p class="text-muted small">Tip: download public holidays on the <a href="{{ url_for('external') }}">External Data</a> page to see working days here.</p>
+{% endif %}
+
+{% if not scores %}
+  <div class="alert alert-info">No results for this month.</div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="p-3 pb-0"><h5>Employee scores – {{ month }}</h5></div>
+      <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>#</th><th>Employee</th><th>Department</th><th>Score</th><th>Category</th></tr></thead>
+        <tbody>
+        {% for s in scores %}
+          <tr><td>{{ loop.index }}</td>
+            <td><a href="{{ url_for('employee_detail', emp_id=s.employee_id) }}">{{ s.name }}</a></td>
+            <td>{{ s.department }}</td><td>{{ s.score }}</td><td>{{ category_badge(s.category) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+  </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3"><h5>Department averages</h5>
+      <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        {% for i in range(departments.labels | length) %}
+          <tr><td>{{ departments.labels[i] }}</td><td class="text-end">{{ departments['values'][i] }}</td></tr>
+        {% endfor %}
+      </table>
+  </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="p-3 pb-0"><h5>KPI gap analysis – targets missed in {{ month }} ({{ gaps | length }})</h5>
+    <p class="text-muted small">These are the improvement areas: KPIs where the employee did not reach the target.</p></div>
+  <div class="table-responsive">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Employee</th><th>KPI</th><th>Target</th><th>Actual</th><th>Gap</th><th>Achievement</th></tr></thead>
+    <tbody>
+    {% for g in gaps %}
+      <tr><td>{{ g.name }}</td><td>{{ g.kpi_name }}{% if g.lower_is_better %} <span class="text-muted small">(lower is better)</span>{% endif %}</td><td>{{ g.target }}</td><td>{{ g.actual }}</td>
+        <td class="text-danger">{{ "+" if g.lower_is_better else "-" }}{{ g.gap }}</td><td>{{ g.achievement }}%</td></tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-success">Everyone met every target.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
