@@ -12,7 +12,23 @@ with a comparison of two models and an at-risk list.
 
 **Tech:** Python, Flask, SQLite, pandas, scikit-learn, Bootstrap, Chart.js
 
-## How to run
+## Easy start (no technical knowledge needed)
+
+**One time only: install Python.** Go to https://www.python.org/downloads/, download it and install it.
+On Windows, tick the box **"Add Python to PATH"** on the first install screen.
+
+1. On this GitHub page, click the green **Code** button, then **Download ZIP**.
+2. Open the downloaded ZIP file so you get a normal folder (on Windows: right-click, **Extract All**).
+3. Open that folder and double-click the start file:
+   - **Windows:** `start-windows.bat`. If a blue "Windows protected your PC" box appears, click **More info**, then **Run anyway**.
+   - **Mac:** `start-mac.command`. If the Mac says it "cannot be opened", right-click the file, choose **Open**, then **Open** again.
+4. The first time it takes a few minutes to set up (internet needed). Then your browser opens the website at
+   **http://127.0.0.1:5050**. Next time it starts in seconds.
+5. To stop the website, close the black window.
+
+It comes with sample data (30 employees, 2 years of results). Everything stays on your computer.
+
+## How to run (for developers)
 
 ```bash
 python3 -m venv venv
